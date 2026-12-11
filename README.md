@@ -137,6 +137,8 @@ Fontes Bebas Neue, Limelight, DM Sans e Courier Prime (SIL OFL).
 
 A pesquisa que orientou o design está em [`docs/PESQUISA.md`](docs/PESQUISA.md).
 
+O histórico de mudanças está em [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Licença
 
 Código sob a licença [MIT](LICENSE). Os clipes da biblioteca seguem as licenças das obras originais listadas acima.

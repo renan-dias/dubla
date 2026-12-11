@@ -1,0 +1,83 @@
+name: Relato de bug
+description: Algo não funcionou no jogo de dublagem.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o jogo. **Não envie senhas, tokens, códigos de sala de partidas em andamento ou dados pessoais.**
+  - type: dropdown
+    id: aparelho
+    attributes:
+      label: Aparelho e navegador
+      options:
+        - Computador · Chrome/Edge
+        - Computador · Firefox
+        - Computador · Safari
+        - Celular Android · Chrome
+        - iPhone/iPad · Safari
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Onde aconteceu
+      options:
+        - Saguão, salas e entrada por código/QR
+        - Login com Google ou modo convidado
+        - Escolha de cena (biblioteca, upload, YouTube)
+        - Editor de cenas e marcação de falas
+        - Separação de voz e trilha
+        - Cabine de gravação e microfone
+        - Efeitos de voz e supressão de ruído
+        - Chamada de voz
+        - Estreia no cinema, votação e pontos
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Modo de jogo (se aplicável)
+      options:
+        - Não se aplica
+        - Clássico
+        - Improviso
+        - Duelo
+        - Relâmpago
+        - Corrente
+        - Equipes
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Criei uma sala...
+        2. Escolhi a cena...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava que acontecesse
+  - type: textarea
+    id: obtido
+    attributes:
+      label: O que aconteceu de fato
+    validations:
+      required: true
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Capturas ou mensagens de erro
+      description: Se puder, abra o console do navegador (F12) e cole a mensagem de erro.
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmações
+      options:
+        - label: Removi senhas, tokens e dados pessoais das informações enviadas.
+          required: true
