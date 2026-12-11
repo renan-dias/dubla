@@ -1,0 +1,1 @@
+{"name":"dub-jogo","private":true,"type":"module","dependencies":{"@neondatabase/serverless":"^1.2.2","@vercel/blob":"^2.9.0","jose":"^6.3.1"}}

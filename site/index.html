@@ -1,0 +1,82 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dublagem · Sessão da Meia-Noite</title><meta name="description" content="Jogo gratuito de dublagem em grupo: entre numa sala, pegue um personagem, grave sua voz e assista à estreia no cinema com os amigos.">
+<meta name="theme-color" content="#07080d"><link rel="icon" href="/img/icone.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/cinema.css"></head>
+<body class="fundo-cinema">
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="letreiro"><span class="lampadas"></span><h1>DUBLAGEM</h1></div>
+      <p style="font-size:1.25rem;max-width:560px;margin-top:22px">Pegue um personagem, grave sua voz em cima da cena e assista à <b style="color:var(--ouro2)">estreia</b> com a turma numa sala de cinema. Grátis, no navegador, no celular ou no PC.</p>
+      <div class="linha" style="margin-top:18px">
+        <button class="btn ouro grande" id="btnCriar">Abrir uma sala</button>
+        <button class="btn grande" id="btnCodigo">Tenho um código</button>
+      </div>
+      <p class="mut peq" style="margin-top:10px">Sem conta você joga como convidado. Entre com o Google para guardar pontos e liberar efeitos de voz.</p>
+    </div>
+    <img class="poster" src="/img/poster.jpg" alt="Cartaz ilustrado: amigos dublando com microfones antigos">
+  </section>
+  <div class="pelicula"></div>
+  <section style="margin:30px 0">
+    <div class="linha"><h2>Em cartaz agora · salas públicas</h2><span class="esp"></span><button class="btn peq" id="btnAtualizar">Atualizar</button></div>
+    <div id="publicas" class="grade g2" style="margin-top:10px"><p class="mut">Procurando sessões...</p></div>
+  </section>
+  <section class="painel" style="margin:30px 0">
+    <h2>Como funciona</h2>
+    <div class="passos">
+      <div><b>Sala</b><br><span class="mut">Abra uma sala pública ou privada e mande o link ou o código para a turma.</span></div>
+      <div><b>Cena</b><br><span class="mut">Escolha um clipe da biblioteca ou envie o seu. A voz original sai e a trilha de fundo fica.</span></div>
+      <div><b>Elenco</b><br><span class="mut">Cada um pega um personagem. Quem sobrar fica com a voz original.</span></div>
+      <div><b>Cabine</b><br><span class="mut">Contagem, fala na tela, barra de tempo. Grave, ouça, regrave, aplique efeitos.</span></div>
+      <div><b>Estreia</b><br><span class="mut">Cortinas abrem e todo mundo assiste junto. Reações, votos e pontos.</span></div>
+    </div>
+  </section>
+  <section style="margin:30px 0">
+    <h2>Modos de jogo</h2>
+    <div id="modos" class="grade g3"></div>
+  </section>
+  <section class="painel" style="margin:30px 0">
+    <h2>Calçada da fama</h2><div id="ranking" class="grade g3"><p class="mut">Carregando...</p></div>
+  </section>
+</main>
+<script type="module">
+import { topo, rodape, api, $, esc, convidado, salvarConvidado, modal, aviso, avatarHTML, sessao } from '/js/comum.js';
+import { MODOS } from '/js/catalogo.js';
+import { AVATARES } from '/js/arte.js';
+const s = await topo('/'); rodape();
+$('#modos').innerHTML = MODOS.map(m => `<div class="painel"><h3>${m.nome}</h3><p class="mut">${m.desc}</p><span class="selo">${m.min}–${m.max} jogadores</span></div>`).join('');
+const NM = Object.fromEntries(MODOS.map(m => [m.id, m.nome])); const FASE = { saguao: 'no saguão', elenco: 'escalando elenco', gravacao: 'gravando', estreia: 'em estreia', votacao: 'votando', resultado: 'premiação' };
+async function publicas() {
+  try { const r = await api('/api/sala?lista=1');
+    $('#publicas').innerHTML = r.salas.length ? r.salas.map(x => `<a class="ingresso" href="/sala?c=${x.codigo}" style="text-decoration:none"><div><b>${esc(x.nome)}</b><div class="peq">${NM[x.modo] || ''} · ${FASE[x.fase] || ''}${x.cena ? ' · ' + esc(x.cena) : ''}</div><div class="peq">${x.online}/${x.max} na sala</div></div><span class="cod">${x.codigo}</span></a>`).join('')
+      : `<div class="painel"><p>Nenhuma sessão pública aberta agora. Que tal abrir a primeira?</p></div>`;
+  } catch (e) { $('#publicas').innerHTML = `<p class="mut">Não consegui carregar as salas (${esc(e.message)}).</p>`; }
+}
+publicas(); setInterval(publicas, 8000); $('#btnAtualizar').onclick = publicas;
+api('/api/eu?ranking=1').then(r => { $('#ranking').innerHTML = r.ranking.length ? r.ranking.slice(0, 9).map((u, i) => `<div class="jogador"><span class="pontos" style="width:28px">${i + 1}º</span>${u.avatar ? `<span class="av"><img src="${esc(u.avatar)}" referrerpolicy="no-referrer"></span>` : avatarHTML({ avatar: i })}<div><div class="nome">${esc(u.nome)}</div><div class="tags">${u.nivel} · ${u.total.toLocaleString('pt-BR')} pts · ${u.vitorias} vitórias</div></div></div>`).join('') : '<p class="mut">Ainda ninguém na calçada da fama. Entre com o Google e jogue para aparecer aqui.</p>'; }).catch(() => { $('#ranking').innerHTML = ''; });
+
+function escolherNome(acao) {
+  const c = convidado(); let av = c.avatar || 0; const nomeIni = c.nome || s?.user?.name?.split(' ')[0] || '';
+  modal(`<h2>${acao === 'criar' ? 'Abrir uma sala' : 'Entrar numa sala'}</h2>
+    ${acao === 'codigo' ? '<label>Código da sala</label><input id="mCod" maxlength="5" placeholder="EX: K7Q2P" style="text-transform:uppercase;font-family:Bebas Neue;font-size:1.6rem;letter-spacing:.2em">' : ''}
+    <label>Seu nome artístico</label><input id="mNome" maxlength="20" value="${esc(nomeIni)}" placeholder="Ex.: Voz de Trovão">
+    ${s?.user?.image ? '' : `<label>Seu personagem</label><div id="mAv" class="linha">${AVATARES.map((a, i) => `<button class="av" data-i="${i}" style="cursor:pointer;color:${i === av ? '#e8b04b' : '#555'};padding:0">${a}</button>`).join('')}</div>`}
+    ${acao === 'criar' ? `<label>Nome da sessão</label><input id="mSala" maxlength="40" placeholder="Sessão da Meia-Noite"><label class="troca" style="margin-top:12px"><input type="checkbox" id="mPub"> Sala pública (aparece em "Em cartaz")</label>` : ''}
+    <div class="linha" style="margin-top:18px"><button class="btn" data-fechar>Cancelar</button><span class="esp"></span><button class="btn ouro" id="mOk">${acao === 'criar' ? 'Abrir sala' : 'Entrar'}</button></div>`, (m) => {
+    m.querySelectorAll('#mAv button').forEach(b => b.onclick = () => { av = +b.dataset.i; m.querySelectorAll('#mAv button').forEach(x => x.style.color = +x.dataset.i === av ? '#e8b04b' : '#555'); });
+    const nome = m.querySelector('#mNome'); (m.querySelector('#mCod') || nome).focus();
+    m.querySelector('#mOk').onclick = async () => {
+      const n = nome.value.trim(); if (!n) return aviso('Escolha um nome artístico.', true);
+      salvarConvidado({ nome: n, avatar: av });
+      if (acao === 'criar') {
+        try { const r = await api('/api/sala', { acao: 'criar', nome: n, avatar: av, nomeSala: m.querySelector('#mSala').value, publica: m.querySelector('#mPub').checked });
+          localStorage.setItem('dub_sala_' + r.c, JSON.stringify({ jid: r.jid, t: r.t })); location.href = '/sala?c=' + r.c; } catch (e) { aviso(e.message, true); }
+      } else { const cod = m.querySelector('#mCod').value.trim().toUpperCase(); if (cod.length < 4) return aviso('Digite o código da sala.', true); location.href = '/sala?c=' + cod; }
+    };
+  });
+}
+$('#btnCriar').onclick = () => escolherNome('criar');
+$('#btnCodigo').onclick = () => escolherNome('codigo');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala · Dublagem</title><meta name="theme-color" content="#07080d"><link rel="icon" href="/img/icone.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/cinema.css">
+<style>
+.layout{display:grid;grid-template-columns:1fr 330px;gap:18px;margin:18px auto;max-width:1400px;padding:0 16px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.cab-sala{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cab-sala .cod{font:400 2rem 'Bebas Neue';letter-spacing:.18em;color:var(--ouro2);background:#000;border:2px dashed var(--ouro);padding:0 12px;border-radius:8px}
+.modo-op{cursor:pointer}.modo-op.sel{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro) inset}
+.pers{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--borda);background:rgba(0,0,0,.35)}
+.pers .bola{width:14px;height:14px;border-radius:50%}
+.cabine{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:1100px){.cabine{grid-template-columns:1fr}}
+.cinema-sala{position:relative;padding:3% 4% 2%;background:radial-gradient(ellipse at 50% 0,rgba(246,213,142,.1),transparent 60%),#050407;border-radius:16px;border:1px solid #2a1a1e}
+.cinema-sala .tela{max-width:1100px;margin:0 auto}
+.poltronas{height:60px;margin-top:12px;background:radial-gradient(ellipse 34px 30px at 30px 60px,#2a0a10 60%,transparent 62%) 0 0/60px 60px repeat-x;opacity:.9}
+.titulo-versao{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;background:#000;font-family:'Limelight';color:var(--ouro2);font-size:clamp(1.4rem,4vw,3rem);text-shadow:0 0 20px rgba(232,176,75,.6)}
+.alvo-voto{cursor:pointer;text-align:center}
+.alvo-voto.sel{border-color:var(--ouro);box-shadow:0 0 0 3px var(--ouro) inset}
+</style></head>
+<body class="fundo-cinema">
+<div class="layout">
+  <main>
+    <div class="painel cab-sala" id="cab"><span class="mut">Carregando sala...</span></div>
+    <div id="palco" style="margin-top:16px"></div>
+  </main>
+  <aside>
+    <div class="painel">
+      <div class="linha"><h3 style="margin:0">Elenco na sala</h3><span class="esp"></span><span id="nOnline" class="selo"></span></div>
+      <div id="jogadores" class="grade" style="gap:6px;margin-top:10px"></div>
+    </div>
+    <div class="painel" style="margin-top:14px" id="painelVoz"></div>
+    <div class="painel" style="margin-top:14px">
+      <h3 style="margin:0 0 8px">Bate-papo</h3>
+      <div id="chat" class="chat"></div>
+      <form id="fChat" class="linha" style="margin-top:8px;flex-wrap:nowrap"><input id="tChat" maxlength="200" placeholder="Mensagem"><button class="btn peq">Enviar</button></form>
+    </div>
+  </aside>
+</div>
+<script type="module" src="/js/sala.js"></script>
+</body></html>

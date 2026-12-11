@@ -1,0 +1,23 @@
+# dependências e segredos
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+
+# mídia grande da biblioteca oficial (ver biblioteca-proc/ e README)
+site/biblioteca/*/*.mp4
+site/biblioteca/*/*.m4a
+site/biblioteca/*/*.webm
+biblioteca-src/
+biblioteca-proc/*.wav
+biblioteca-proc/out/
+testes/*.mp4
+testes/*.wav
+.venv*/
+__pycache__/
+*.pyc
+
+# geral
+*.log
+.DS_Store

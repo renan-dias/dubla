@@ -1,0 +1,21 @@
+{
+  "name": "vendor-build",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@neondatabase/auth": "^0.6.0-beta",
+    "@sapphi-red/web-noise-suppressor": "^0.4.2",
+    "@vercel/blob": "^2.9.0",
+    "esbuild": "^0.28.2",
+    "onnxruntime-web": "^1.31.1",
+    "web-audio-separation": "^0.3.1"
+  }
+}

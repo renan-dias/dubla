@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camarim · Dublagem</title><meta name="theme-color" content="#07080d"><link rel="icon" href="/img/icone.svg"><link rel="stylesheet" href="/css/cinema.css"></head>
+<body class="fundo-estudio">
+<main class="wrap" style="margin-top:24px">
+  <div class="grade g2">
+    <div class="painel" id="perfil"><p class="mut">Carregando...</p></div>
+    <div class="painel"><h2 style="margin-top:0">Teste de microfone</h2><p class="peq mut">Escolha um efeito liberado e ouça sua voz (use fones para não dar microfonia).</p>
+      <div class="linha"><button class="btn ouro" id="bTeste">Ligar retorno</button><label class="troca"><input type="checkbox" id="ruido"> Filtro de ruído com IA (RNNoise)</label></div>
+      <div class="vu" id="vu" style="margin-top:10px"></div><p class="peq mono" id="efAtual"></p></div>
+  </div>
+  <h2 style="margin-top:26px">Efeitos de voz</h2>
+  <p class="mut">Poucos vêm de graça. O resto se libera com pontos ganhos nas partidas (participação, falas, reações e votos). Os melhores custam caro de propósito, e há um teto diário de pontos por conta.</p>
+  <div id="efeitos" class="grade g4"></div>
+</main>
+<script type="module">
+import { topo, rodape, api, $, esc, aviso, perfil, entrarGoogle } from '/js/comum.js';
+import { EFEITOS, GRATIS, NIVEIS } from '/js/catalogo.js';
+import { Microfone } from '/js/mic.js';
+const s = await topo('/camarim'); rodape();
+const mic = new Microfone(); $('#ruido').checked = mic.ruidoIA; let p = await perfil();
+function desenhar() {
+  const des = p?.desbloqueios || GRATIS;
+  if (p) { const prox = NIVEIS.find(([pts]) => pts > p.total);
+    $('#perfil').innerHTML = `<h2 style="margin-top:0">${esc(p.nome)}</h2><div class="pontos" style="font-size:2.6rem">${p.pontos.toLocaleString('pt-BR')} pts</div><p>${esc(p.nivel)} · ${p.total.toLocaleString('pt-BR')} pontos na carreira · ${p.partidas} partidas · ${p.vitorias} vitórias</p>
+      ${prox ? `<div class="progresso"><i style="width:${Math.min(100, p.total / prox[0] * 100)}%"></i></div><p class="peq mut">Próximo título: ${prox[1]} em ${prox[0].toLocaleString('pt-BR')} pontos</p>` : ''}<p class="peq mut">Hoje: ${p.hoje}/${p.limiteDiario} pontos (teto diário).</p>
+      <label>Nome artístico</label><div class="linha"><input id="nome" maxlength="20" value="${esc(p.nome)}" style="flex:1"><button class="btn" id="bNome">Salvar</button></div>`;
+    $('#bNome').onclick = async () => { const r = await api('/api/eu', { acao: 'nome', nome: $('#nome').value }); p = r.perfil; aviso('Nome salvo.'); desenhar(); };
+  } else $('#perfil').innerHTML = `<h2 style="margin-top:0">Camarim do convidado</h2><p>Entre com o Google para guardar pontos, subir de título e liberar efeitos de voz.</p><button class="btn ouro" id="bG">Entrar com Google</button>`;
+  $('#bG')?.addEventListener('click', entrarGoogle);
+  $('#efeitos').innerHTML = EFEITOS.map(e => { const ok = des.includes(e.id); return `<button class="efeito ${ok ? '' : 'trancado'} ${mic.efeitoId === e.id ? 'sel' : ''}" data-e="${e.id}"><span class="preco">${e.preco ? (ok ? 'liberado' : e.preco.toLocaleString('pt-BR') + ' pts') : 'grátis'}</span><b>${esc(e.nome)}</b><span class="peq mut">${esc(e.desc)}</span>${!ok && p ? `<div style="margin-top:8px"><span class="btn peq ${p.pontos >= e.preco ? 'ouro' : ''}" data-comprar="${e.id}">${p.pontos >= e.preco ? 'Liberar' : 'Faltam ' + (e.preco - p.pontos).toLocaleString('pt-BR')}</span></div>` : ''}</button>`; }).join('');
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = async (ev) => {
+    const id = b.dataset.e;
+    if (ev.target.dataset.comprar) { try { const r = await api('/api/eu', { acao: 'comprar', efeito: id }); p = r.perfil; aviso('Efeito liberado!'); perfil(true); desenhar(); } catch (e) { aviso(e.message, true); } return; }
+    if (!des.includes(id)) return aviso('Efeito trancado.', true);
+    mic.setEfeito(id); $('#efAtual').textContent = 'Efeito: ' + EFEITOS.find(e => e.id === id).nome; desenhar();
+  });
+}
+desenhar();
+let ligado = false;
+$('#bTeste').onclick = async () => { try { await mic.abrir(); ligado = !ligado; mic.monitor(ligado); $('#bTeste').textContent = ligado ? 'Desligar retorno' : 'Ligar retorno'; } catch (e) { aviso('Microfone indisponível: ' + e.message, true); } };
+$('#ruido').onchange = (e) => mic.setRuidoIA(e.target.checked);
+setInterval(() => $('#vu').style.setProperty('--v', Math.min(100, mic.nivel() * 160) + '%'), 80);
+</script></body></html>

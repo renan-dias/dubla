@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca · Dublagem</title><meta name="theme-color" content="#07080d"><link rel="icon" href="/img/icone.svg"><link rel="stylesheet" href="/css/cinema.css"></head>
+<body class="fundo-cinema">
+<main class="wrap" style="margin-top:24px">
+  <div class="linha"><div><h1 style="margin:0">Biblioteca de cenas</h1><p class="mut" style="margin:0">Clipes livres (domínio público e Creative Commons) já marcados, mais as cenas que a comunidade publicou.</p></div><span class="esp"></span><a class="btn ouro" href="/editor">+ Enviar minha cena</a></div>
+  <input id="busca" placeholder="Buscar cena..." style="margin:16px 0">
+  <div id="lista" class="grade g4"><p class="mut">Carregando...</p></div>
+</main>
+<script type="module">
+import { topo, rodape, api, $, esc, modal, fmtT, aviso } from '/js/comum.js';
+await topo('/biblioteca'); rodape();
+async function carregar() {
+  const r = await api('/api/cenas?q=' + encodeURIComponent($('#busca').value));
+  $('#lista').innerHTML = r.cenas.length ? r.cenas.map(c => `<div class="cartaz" data-id="${c.id}"><div class="capa" style="background-image:url('${esc(c.thumb || (c.youtube_id ? `https://i.ytimg.com/vi/${c.youtube_id}/hqdefault.jpg` : '/img/poster.jpg'))}')"></div>
+    <div class="info"><b>${esc(c.titulo)}</b><span class="peq mut">${c.npers} personagens · ${c.nfalas} falas · ${Math.round(c.duracao || 0)} s</span><div>${c.oficial ? '<span class="selo">oficial</span>' : `<span class="selo">por ${esc(c.dono_nome || 'comunidade')}</span>`}${c.licenca ? `<span class="selo verde">${esc(c.licenca)}</span>` : ''}${c.fonte === 'youtube' ? '<span class="selo verm">YouTube</span>' : ''}<span class="selo">${c.jogadas} partidas</span></div></div></div>`).join('') : '<p class="mut">Nenhuma cena encontrada.</p>';
+  document.querySelectorAll('.cartaz').forEach(el => el.onclick = () => abrir(el.dataset.id));
+}
+async function abrir(id) {
+  const { cena: c } = await api('/api/cenas?id=' + id);
+  modal(`<h2 style="margin-top:0">${esc(c.titulo)}</h2>
+    ${c.video_url ? `<video src="${esc(c.video_url)}" controls playsinline style="width:100%;border-radius:8px;background:#000" poster="${esc(c.thumb || '')}"></video>` : `<div class="tela"><iframe src="https://www.youtube.com/embed/${esc(c.youtube_id)}" allowfullscreen></iframe></div>`}
+    <div class="linha" style="margin:8px 0">${c.personagens.map(p => `<span class="selo" style="color:${p.cor};border-color:${p.cor}">${esc(p.nome)}</span>`).join('')}</div>
+    <div class="roteiro" style="max-height:200px;overflow:auto;font-size:.9rem">${c.falas.slice(0, 40).map(f => `<div><b>${esc(c.personagens.find(p => p.id === f.p)?.nome || '')}</b> <span style="opacity:.6">${fmtT(f.ini)}</span> — ${esc(f.texto || '...')}</div>`).join('')}</div>
+    ${c.creditos ? `<p class="peq mut">${esc(c.creditos)}</p>` : ''}
+    <div class="linha" style="margin-top:12px"><button class="btn" data-fechar>Fechar</button><span class="esp"></span><a class="btn" href="/editor?id=${c.id}&copia=1">Editar uma cópia</a><button class="btn ouro" id="bSala">Abrir sala com esta cena</button></div>`, (m) => {
+    m.querySelector('.painel').style.maxWidth = '760px';
+    m.querySelector('#bSala').onclick = async () => {
+      const cv = JSON.parse(localStorage.getItem('dub_convidado') || '{}');
+      try { const r = await api('/api/sala', { acao: 'criar', nome: cv.nome || 'Anfitrião', avatar: cv.avatar || 0, nomeSala: c.titulo.slice(0, 40) });
+        localStorage.setItem('dub_sala_' + r.c, JSON.stringify({ jid: r.jid, t: r.t }));
+        await api('/api/sala', { acao: 'cena', c: r.c, jid: r.jid, t: r.t, cena: c.id }); location.href = '/sala?c=' + r.c; } catch (e) { aviso(e.message, true); }
+    };
+  });
+}
+let tm; $('#busca').oninput = () => { clearTimeout(tm); tm = setTimeout(carregar, 300); };
+carregar();
+</script></body></html>
