@@ -1,0 +1,35 @@
+name: Sugestão de melhoria
+description: Proponha um recurso novo ou uma melhoria no jogo.
+title: "[sugestão] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema ou necessidade motiva a sugestão?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você propõe?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Salas e partidas
+        - Cenas, editor e biblioteca
+        - Gravação, áudio e efeitos
+        - Chamada de voz
+        - Estreia, votação e pontos
+        - Modos de jogo
+        - Acessibilidade e celular
+        - Uso em sala de aula
+        - Outro
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que você considerou
